@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Move Root MD Files to Feedback",
+  "description": "Automatically moves markdown files created or edited at the root folder level to the /feedback folder. Excludes files in .kiro/steering, .kiro/specs, and other subdirectories.",
+  "version": "1",
+  "when": {
+    "type": "fileCreated",
+    "patterns": [
+      "*.md"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Check if the markdown file is at the root level (not in any subdirectory like .kiro/steering, .kiro/specs, dashboard, lambda, infrastructure, or generated-diagrams). If it is at root level, create a /feedback folder if it doesn't exist, then move the file to /feedback folder while preserving its name."
+  }
+}

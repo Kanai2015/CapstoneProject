@@ -1,0 +1,15 @@
+# Example Terraform Variables File
+# Copy this file to terraform.tfvars and customize for your environment
+
+project_name = "pdf-splitter-service"
+environment  = "dev"
+aws_region   = "us-east-1"
+
+# Dashboard Configuration (Optional)
+# Uncomment and configure if using a custom domain for the dashboard
+
+# dashboard_domain_name           = "dashboard.example.com"
+# dashboard_acm_certificate_arn   = "arn:aws:acm:us-east-1:123456789012:certificate/abc-123"
+# dashboard_route53_zone_id       = "Z1234567890ABC"
+# cloudfront_price_class          = "PriceClass_100"
+

@@ -1,0 +1,32 @@
+{
+  "name": "SolutionsArchitect",
+  "description": "This agent helps to create AWS architecture diagrams using AWS icons and the AWS diagram MCP server",
+  "mcpServers": {
+"awslabs.aws-diagram-mcp-server": {
+      "command": "uvx",
+      "args": [
+        "awslabs.aws-diagram-mcp-server"
+      ],
+      "env": {
+        "FASTMCP_LOG_LEVEL": "ERROR"
+      },
+      "disabled": false,
+      "autoApprove": [
+        "get_diagram_examples",
+        "list_icons",
+        "generate_diagram"
+      ]
+    }
+  },
+  "tools": ["*"],
+
+  "resources": [
+    "file://.kiro/specs/pdf-splitter-service/*.md",
+    "file://.kiro/steering/*.md"
+  ],
+  "hooks": {
+    "agentSpawn": []
+  }
+}
+
+

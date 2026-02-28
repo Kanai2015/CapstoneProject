@@ -1,0 +1,60 @@
+digraph "PDF Splitter Service - AWS Architecture" {
+	graph [fontcolor="#2D3436" fontname="Sans-Serif" fontsize=15 label="PDF Splitter Service - AWS Architecture" nodesep=0.60 pad=2.0 rankdir=LR ranksep=0.75 splines=ortho]
+	node [fixedsize=true fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13 height=1.4 imagescale=true labelloc=b shape=box style=rounded width=1.4]
+	edge [color="#7B8894"]
+	"1c1f283ab0d14f95bf839f601c5d9694" [label=User height=1.9 image="/home/kanai85/.cache/uv/archive-v0/Ib7AMDhfHGHTw9n19s9FD/lib/python3.12/site-packages/resources/aws/general/user.png" shape=none]
+	subgraph cluster_Frontend {
+		graph [bgcolor="#E5F5FD" fontname="Sans-Serif" fontsize=12 label=Frontend labeljust=l pencolor="#AEB6BE" rankdir=LR shape=box style=rounded]
+		c91fc704519a4a4bb508f2fee8327063 [label="CloudFront
+Distribution" height=2.3 image="/home/kanai85/.cache/uv/archive-v0/Ib7AMDhfHGHTw9n19s9FD/lib/python3.12/site-packages/resources/aws/network/cloudfront.png" shape=none]
+		ee9895baa3c243bdbd2540de57364940 [label="Dashboard
+S3 Bucket" height=2.3 image="/home/kanai85/.cache/uv/archive-v0/Ib7AMDhfHGHTw9n19s9FD/lib/python3.12/site-packages/resources/aws/storage/simple-storage-service-s3.png" shape=none]
+	}
+	subgraph "cluster_API Layer" {
+		graph [bgcolor="#E5F5FD" fontname="Sans-Serif" fontsize=12 label="API Layer" labeljust=l pencolor="#AEB6BE" rankdir=LR shape=box style=rounded]
+		"4ac1c1cff2e842eba82b30f9259fa520" [label="API Gateway
+/upload (POST)
+/metadata (GET)" height=2.7 image="/home/kanai85/.cache/uv/archive-v0/Ib7AMDhfHGHTw9n19s9FD/lib/python3.12/site-packages/resources/aws/mobile/api-gateway.png" shape=none]
+	}
+	subgraph cluster_Compute {
+		graph [bgcolor="#E5F5FD" fontname="Sans-Serif" fontsize=12 label=Compute labeljust=l pencolor="#AEB6BE" rankdir=LR shape=box style=rounded]
+		dee287b5723746c09a377d6af45ff5b1 [label="Upload Lambda
+Validation & Storage" height=2.3 image="/home/kanai85/.cache/uv/archive-v0/Ib7AMDhfHGHTw9n19s9FD/lib/python3.12/site-packages/resources/aws/compute/lambda.png" shape=none]
+		"81459c9f68294218978ce844ba9b7c0b" [label="Processing Lambda
+PDF Splitting" height=2.3 image="/home/kanai85/.cache/uv/archive-v0/Ib7AMDhfHGHTw9n19s9FD/lib/python3.12/site-packages/resources/aws/compute/lambda.png" shape=none]
+	}
+	subgraph cluster_Storage {
+		graph [bgcolor="#E5F5FD" fontname="Sans-Serif" fontsize=12 label=Storage labeljust=l pencolor="#AEB6BE" rankdir=LR shape=box style=rounded]
+		b829d27dff1f434b85571e6a2b917d8b [label="S3 Uploads
+Bucket" height=2.3 image="/home/kanai85/.cache/uv/archive-v0/Ib7AMDhfHGHTw9n19s9FD/lib/python3.12/site-packages/resources/aws/storage/simple-storage-service-s3.png" shape=none]
+		be2e9365671244459d4293b5dc0d926f [label="S3 Outputs
+Bucket" height=2.3 image="/home/kanai85/.cache/uv/archive-v0/Ib7AMDhfHGHTw9n19s9FD/lib/python3.12/site-packages/resources/aws/storage/simple-storage-service-s3.png" shape=none]
+		d3429ba5a90f40ada4891c93a85ef03b [label="DynamoDB
+Metadata Table" height=2.3 image="/home/kanai85/.cache/uv/archive-v0/Ib7AMDhfHGHTw9n19s9FD/lib/python3.12/site-packages/resources/aws/database/dynamodb.png" shape=none]
+	}
+	subgraph cluster_Monitoring {
+		graph [bgcolor="#E5F5FD" fontname="Sans-Serif" fontsize=12 label=Monitoring labeljust=l pencolor="#AEB6BE" rankdir=LR shape=box style=rounded]
+		"08208270796f4ef1928ec25a55ac951a" [label="CloudWatch
+Logs" height=2.3 image="/home/kanai85/.cache/uv/archive-v0/Ib7AMDhfHGHTw9n19s9FD/lib/python3.12/site-packages/resources/aws/management/cloudwatch-logs.png" shape=none]
+	}
+	subgraph cluster_Security {
+		graph [bgcolor="#E5F5FD" fontname="Sans-Serif" fontsize=12 label=Security labeljust=l pencolor="#AEB6BE" rankdir=LR shape=box style=rounded]
+		"8d2e6deb6b1846738dca7dbdf30a08f4" [label="IAM Roles
+& Policies" height=2.3 image="/home/kanai85/.cache/uv/archive-v0/Ib7AMDhfHGHTw9n19s9FD/lib/python3.12/site-packages/resources/aws/security/identity-and-access-management-iam-role.png" shape=none]
+	}
+	"1c1f283ab0d14f95bf839f601c5d9694" -> c91fc704519a4a4bb508f2fee8327063 [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	c91fc704519a4a4bb508f2fee8327063 -> ee9895baa3c243bdbd2540de57364940 [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	"1c1f283ab0d14f95bf839f601c5d9694" -> "4ac1c1cff2e842eba82b30f9259fa520" [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	"4ac1c1cff2e842eba82b30f9259fa520" -> dee287b5723746c09a377d6af45ff5b1 [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	dee287b5723746c09a377d6af45ff5b1 -> b829d27dff1f434b85571e6a2b917d8b [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	dee287b5723746c09a377d6af45ff5b1 -> d3429ba5a90f40ada4891c93a85ef03b [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	b829d27dff1f434b85571e6a2b917d8b -> "81459c9f68294218978ce844ba9b7c0b" [label="S3 Event" dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	"81459c9f68294218978ce844ba9b7c0b" -> b829d27dff1f434b85571e6a2b917d8b [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	"81459c9f68294218978ce844ba9b7c0b" -> be2e9365671244459d4293b5dc0d926f [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	"81459c9f68294218978ce844ba9b7c0b" -> d3429ba5a90f40ada4891c93a85ef03b [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	"4ac1c1cff2e842eba82b30f9259fa520" -> dee287b5723746c09a377d6af45ff5b1 [label="GET /metadata" dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	dee287b5723746c09a377d6af45ff5b1 -> "08208270796f4ef1928ec25a55ac951a" [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	"81459c9f68294218978ce844ba9b7c0b" -> "08208270796f4ef1928ec25a55ac951a" [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	"8d2e6deb6b1846738dca7dbdf30a08f4" -> dee287b5723746c09a377d6af45ff5b1 [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13 style=dashed]
+	"8d2e6deb6b1846738dca7dbdf30a08f4" -> "81459c9f68294218978ce844ba9b7c0b" [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13 style=dashed]
+}

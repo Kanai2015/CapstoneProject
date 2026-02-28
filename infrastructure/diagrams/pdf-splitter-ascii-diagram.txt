@@ -1,0 +1,118 @@
+# PDF Splitter Service - ASCII Architecture Diagram
+
+```
+                                    PDF SPLITTER SERVICE - AWS ARCHITECTURE
+                                    =====================================
+
+    ┌─────────────┐         ┌──────────────────────────────────────────────────────────────┐
+    │    USER     │         │                        AWS CLOUD                             │
+    │   BROWSER   │         │                                                              │
+    └─────────────┘         │  ┌─────────────┐    ┌─────────────────────────────────────┐ │
+           │                │  │ CloudFront  │    │           S3 Dashboard              │ │
+           │ HTTPS           │  │ Distribution│◄───┤         Static Website             │ │
+           └─────────────────┼──┤   (CDN)     │    │      (React App Files)             │ │
+                             │  └─────────────┘    └─────────────────────────────────────┘ │
+                             │         │                                                   │
+                             │         │                                                   │
+           ┌─────────────────┼─────────┼───────────────────────────────────────────────────┤
+           │ API Calls       │         │                                                   │
+           │                 │  ┌─────────────┐                                          │
+           └─────────────────┼──┤ API Gateway │                                          │
+                             │  │  REST API   │                                          │
+                             │  │             │                                          │
+                             │  │ POST /upload│──┐                                       │
+                             │  │GET /metadata│  │                                       │
+                             │  └─────────────┘  │                                       │
+                             │                   │                                       │
+                             │                   ▼                                       │
+                             │  ┌─────────────────────────────────────────────────────┐  │
+                             │  │              UPLOAD LAMBDA                          │  │
+                             │  │           (Python 3.11)                            │  │
+                             │  │         • Validate PDF                             │  │
+                             │  │         • Generate ID                              │  │
+                             │  │         • Store metadata                           │  │
+                             │  └─────────────────┬───────────────────────────────────┘  │
+                             │                    │                   │                  │
+                             │                    ▼                   ▼                  │
+                             │  ┌─────────────────────────┐  ┌─────────────────────────┐ │
+                             │  │      S3 UPLOADS         │  │      DYNAMODB           │ │
+                             │  │    (Original PDFs)      │  │   (Metadata Table)      │ │
+                             │  │                         │  │                         │ │
+                             │  │ Path: YYYY-MM-DD/       │  │ PK: processing_id       │ │
+                             │  │       {id}/{filename}   │  │ • filename              │ │
+                             │  └─────────────┬───────────┘  │ • status                │ │
+                             │                │              │ • file_size             │ │
+                             │                │ S3 Event     │ • output_count          │ │
+                             │                │ Trigger      └─────────────────────────┘ │
+                             │                ▼                          ▲              │
+                             │  ┌─────────────────────────────────────────┼────────────┐ │
+                             │  │           PROCESSING LAMBDA             │            │ │
+                             │  │            (Python 3.11)               │            │ │
+                             │  │          • Download PDF                 │            │ │
+                             │  │          • Detect blank pages           │            │ │
+                             │  │          • Split PDF                    │            │ │
+                             │  │          • Upload split files           │            │ │
+                             │  └─────────────────┬───────────────────────┼────────────┘ │
+                             │                    │                       │              │
+                             │                    ▼                       │              │
+                             │  ┌─────────────────────────┐               │              │
+                             │  │      S3 OUTPUTS         │               │              │
+                             │  │     (Split PDFs)        │               │              │
+                             │  │                         │               │              │
+                             │  │ Path: YYYY-MM-DD/       │               │              │
+                             │  │       {id}/{filename}_  │               │              │
+                             │  │       part_{N}.pdf      │               │              │
+                             │  └─────────────────────────┘               │              │
+                             │                                            │              │
+                             │                    Update Status ──────────┘              │
+                             │                                                           │
+                             │  ┌─────────────────────────────────────────────────────┐ │
+                             │  │                 SECURITY & MONITORING               │ │
+                             │  │                                                     │ │
+                             │  │ ┌─────────────┐  ┌─────────────┐  ┌─────────────┐ │ │
+                             │  │ │ IAM Roles   │  │ CloudWatch  │  │   Logging   │ │ │
+                             │  │ │ • Upload    │  │  • Metrics  │  │ • All Lambdas│ │ │
+                             │  │ │ • Processing│  │  • Alarms   │  │ • API Gateway│ │ │
+                             │  │ └─────────────┘  └─────────────┘  └─────────────┘ │ │
+                             │  └─────────────────────────────────────────────────────┘ │
+                             └──────────────────────────────────────────────────────────┘
+
+                                              DATA FLOW SUMMARY
+                                              ================
+
+    1. USER uploads PDF via React dashboard served from CloudFront/S3
+    2. API Gateway routes POST /upload to Upload Lambda
+    3. Upload Lambda validates PDF, stores in S3 Uploads, creates DynamoDB record
+    4. S3 event triggers Processing Lambda automatically
+    5. Processing Lambda downloads PDF, detects blank pages, splits document
+    6. Split PDFs stored in S3 Outputs, DynamoDB updated with completion status
+    7. USER polls GET /metadata to check status and get download links
+
+                                              KEY FEATURES
+                                              ============
+
+    ✓ Serverless architecture - no servers to manage
+    ✓ Auto-scaling - handles variable load automatically  
+    ✓ Cost-optimized - pay only for what you use
+    ✓ Secure - IAM roles, encryption, HTTPS only
+    ✓ Monitored - CloudWatch logs and metrics
+    ✓ Resilient - error handling and retry logic
+    ✓ Fast - optimized for performance and low latency
+
+                                           ESTIMATED COSTS (Monthly)
+                                           ========================
+
+    Component          | Light Usage (100 PDFs) | Heavy Usage (10,000 PDFs)
+    -------------------|-------------------------|---------------------------
+    Lambda             | $0.50                   | $25.00
+    S3 Storage         | $1.00                   | $50.00
+    DynamoDB           | $0.25                   | $5.00
+    API Gateway        | $0.35                   | $35.00
+    CloudFront         | $1.00                   | $10.00
+    Data Transfer      | $0.50                   | $20.00
+    -------------------|-------------------------|---------------------------
+    TOTAL              | ~$3.60                  | ~$145.00
+
+    Note: Costs are estimates and may vary based on actual usage patterns,
+    file sizes, and AWS region. Includes lifecycle policies for cost optimization.
+```
